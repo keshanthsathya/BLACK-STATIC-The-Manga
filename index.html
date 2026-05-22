@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACK STATIC — Some conspiracies don't hide. They broadcast.</title>
+  <meta name="description" content="BLACK STATIC: A dark neo-noir crime thriller manga. A former detective uncovers a deadly conspiracy hidden within crime scenes through his analog camera." />
+  <meta property="og:title" content="BLACK STATIC" />
+  <meta property="og:description" content="Some conspiracies don't hide. They broadcast." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;600;700&family=Special+Elite&family=Inconsolata:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --black:      #000000;
+      --near-black: #080808;
+      --dark1:      #0d0d0d;
+      --dark2:      #111111;
+      --dark3:      #1a1a1a;
+      --dark4:      #222222;
+      --gray1:      #2e2e2e;
+      --gray2:      #444444;
+      --gray3:      #666666;
+      --gray4:      #999999;
+      --light:      #cccccc;
+      --white:      #f0f0f0;
+      --red:        #cc1111;
+      --red-dim:    #7a0a0a;
+      --neon-cyan:  #00e5ff;
+      --neon-blue:  #1a6fff;
+      --neon-dim:   #003a5c;
+      --static:     rgba(255,255,255,0.03);
+      --panel-border: #2a2a2a;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--near-black);
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    ::selection { background: var(--red); color: #fff; }
+
+    /* ============================================================
+       GLOBAL NOISE / STATIC OVERLAY
+    ============================================================ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(255,255,255,0.015) 2px,
+          rgba(255,255,255,0.015) 4px
+        );
+      pointer-events: none;
+      z-index: 9999;
+      animation: scanlines 0.08s linear infinite;
+    }
+
+    @keyframes scanlines {
+      0%   { background-position: 0 0; }
+      100% { background-position: 0 8px; }
+    }
+
+    /* Static noise canvas overlay */
+    #static-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.04;
+      mix-blend-mode: screen;
+    }
+
+    /* ============================================================
+       RAIN CANVAS (behind content)
+    ============================================================ */
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.18;
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 48px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 28px;
+      letter-spacing: 6px;
+      color: var(--white);
+      text-decoration: none;
+      position: relative;
+    }
+    .nav-logo::after {
+      content: '▮';
+      color: var(--red);
+      animation: blink 1.2s step-end infinite;
+      margin-left: 4px;
+      font-size: 20px;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Inconsolata', monospace;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: var(--gray4);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 12px var(--neon-cyan);
+    }
+
+    /* ============================================================
+       HERO / COVER
+    ============================================================ */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0,60,90,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(120,0,0,0.2) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 50% at 80% 70%, rgba(0,40,80,0.15) 0%, transparent 60%),
+        var(--near-black);
+      z-index: -1;
+    }
+
+    /* City silhouette SVG background */
+    .city-silhouette {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Cover image area */
+    .cover-container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .cover-image-wrap {
+      position: relative;
+      width: min(520px, 90vw);
+      aspect-ratio: 0.72;
+      overflow: hidden;
+      border: 3px solid var(--gray1);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05),
+        0 0 60px rgba(0,0,0,0.9),
+        0 0 120px rgba(0,229,255,0.05),
+        inset 0 0 40px rgba(0,0,0,0.5);
+    }
+    .cover-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.15) brightness(0.85) saturate(0.2);
+      display: block;
+    }
+
+    /* Glitch effect overlay on cover */
+    .cover-glitch {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        transparent 48%,
+        rgba(0,229,255,0.04) 49%,
+        rgba(0,229,255,0.04) 51%,
+        transparent 52%,
+        transparent 100%
+      );
+      animation: glitch-scan 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes glitch-scan {
+      0%   { transform: translateY(-100%); opacity: 0; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(200%); opacity: 0; }
+    }
+
+    /* Red tint flicker on cover corners */
+    .cover-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+      pointer-events: none;
+    }
+
+    /* TITLE block */
+    .hero-title-block {
+      text-align: center;
+      margin-top: -2px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .title-eyebrow {
+      font-family: 'Inconsolata', monospace;
+      font-size: 11px;
+      letter-spacing: 8px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      animation: flicker 3s ease-in-out infinite;
+    }
+    @keyframes flicker {
+      0%,100%{opacity:1} 42%{opacity:1} 43%{opacity:0.4} 44%{opacity:1} 70%{opacity:1} 71%{opacity:0.3} 72%{opacity:1}
+    }
+
+    .main-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(72px, 15vw, 160px);
+      letter-spacing: 18px;
+      line-height: 0.9;
+      color: var(--white);
+      position: relative;
+      display: inline-block;
+    }
+    .main-title::before {
+      content: 'BLACK STATIC';
+      position: absolute;
+      inset: 0;
+      color: var(--neon-cyan);
+      clip-path: polygon(0 30%, 100% 30%, 100% 45%, 0 45%);
+      transform: translateX(-3px);
+      opacity: 0.5;
+      animation: title-glitch 5s step-end infinite;
+    }
+    .main-title::after {
+      content: 'BLACK STATIC';
+      position: absolute;
+      inset: 0;
+      color: var(--red);
+      clip-path: polygon(0 60%, 100% 60%, 100% 70%, 0 70%);
+      transform: translateX(3px);
+      opacity: 0.5;
+      animation: title-glitch 5s step-end infinite reverse;
+    }
+    @keyframes title-glitch {
+      0%,90%,100%{ transform: translateX(0); clip-path: none; opacity:0 }
+      91%{ transform: translateX(-4px); clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%); opacity:0.6 }
+      92%{ transform: translateX(3px); clip-path: polygon(0 55%, 100% 55%, 100% 70%, 0 70%); opacity:0.6 }
+      93%{ transform: translateX(0); opacity:0 }
+    }
+
+    .tagline {
+      font-family: 'Special Elite', cursive;
+      font-size: clamp(13px, 2vw, 17px);
+      color: var(--gray4);
+      letter-spacing: 2px;
+      margin-top: 16px;
+      font-style: italic;
+    }
+    .tagline span { color: var(--neon-cyan); }
+
+    .hero-meta {
+      display: flex;
+      gap: 32px;
+      margin-top: 32px;
+      font-family: 'Inconsolata', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--gray3);
+      text-transform: uppercase;
+    }
+    .hero-meta span { border-left: 2px solid var(--red); padding-left: 10px; }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--gray3);
+      font-family: 'Inconsolata', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      animation: bob 2s ease-in-out infinite;
+      z-index: 3;
+    }
+    .scroll-cue::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--gray3), transparent);
+    }
+    @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* ============================================================
+       SECTION WRAPPER
+    ============================================================ */
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 0;
+    }
+
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+
+    .section-label {
+      font-family: 'Inconsolata', monospace;
+      font-size: 10px;
+      letter-spacing: 6px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--red);
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(40px, 6vw, 72px);
+      letter-spacing: 6px;
+      line-height: 1;
+      margin-bottom: 60px;
+      color: var(--white);
+    }
+
+    /* Divider */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gray1), var(--red), var(--gray1), transparent);
+      margin: 0;
+    }
+
+    /* ============================================================
+       STORY OVERVIEW SECTION
+    ============================================================ */
+    #story {
+      background: linear-gradient(to bottom, var(--near-black), var(--dark1));
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .story-text p {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--light);
+      margin-bottom: 20px;
+      font-weight: 300;
+    }
+    .story-text p strong {
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .story-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .stat-item {
+      border-left: 3px solid var(--red);
+      padding: 16px 24px;
+      background: rgba(255,255,255,0.02);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+    .stat-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(204,17,17,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .stat-item:hover::before { opacity: 1; }
+    .stat-item:hover { background: rgba(255,255,255,0.04); }
+
+    .stat-label {
+      font-family: 'Inconsolata', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--white);
+    }
+    .stat-desc {
+      font-size: 13px;
+      color: var(--gray4);
+      margin-top: 4px;
+    }
+
+    /* Cassette tape decorative element */
+    .cassette-deco {
+      position: relative;
+      background: var(--dark3);
+      border: 2px solid var(--gray1);
+      border-radius: 8px;
+      padding: 24px;
+      margin-top: 32px;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    }
+    .cassette-label {
+      background: var(--dark2);
+      border: 1px solid var(--gray2);
+      padding: 16px;
+      text-align: center;
+      position: relative;
+    }
+    .cassette-tape-text {
+      font-family: 'Special Elite', cursive;
+      font-size: 18px;
+      color: var(--white);
+      letter-spacing: 3px;
+    }
+    .cassette-subtitle {
+      font-family: 'Inconsolata', monospace;
+      font-size: 10px;
+      color: var(--gray3);
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+    .cassette-reels {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 16px;
+    }
+    .reel {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid var(--gray2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: spin 4s linear infinite;
+    }
+    .reel::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--gray2);
+    }
+    @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    .reel-spokes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============================================================
+       CHARACTERS SECTION
+    ============================================================ */
+    #characters {
+      background: var(--dark1);
+    }
+
+    .characters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .char-card {
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+      background: var(--dark2);
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .char-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gray2);
+    }
+    .char-card:hover .char-image img {
+      filter: contrast(1.2) brightness(0.9) saturate(0.15) grayscale(0.8);
+    }
+    .char-card:hover .char-overlay {
+      opacity: 1;
+    }
+    .char-card:hover .char-info {
+      transform: translateY(0);
+    }
+
+    .char-image {
+      aspect-ratio: 0.65;
+      overflow: hidden;
+      position: relative;
+    }
+    .char-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      filter: contrast(1.1) brightness(0.8) saturate(0.1) grayscale(1);
+      transition: filter 0.4s;
+      display: block;
+    }
+
+    .char-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+      opacity: 0.7;
+      transition: opacity 0.3s;
+    }
+
+    .char-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 24px 20px;
+      transform: translateY(10px);
+      transition: transform 0.3s;
+    }
+
+    .char-role {
+      font-family: 'Inconsolata', monospace;
+      font-size: 9px;
+      letter-spacing: 4px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .char-name {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 24px;
+      letter-spacing: 4px;
+      color: var(--white);
+      line-height: 1;
+    }
+    .char-desc {
+      font-size: 12px;
+      color: var(--gray4);
+      margin-top: 8px;
+      line-height: 1.5;
+      font-weight: 300;
+    }
+
+    .char-number {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 48px;
+      color: rgba(255,255,255,0.06);
+      line-height: 1;
+      z-index: 1;
+    }
+
+    /* ============================================================
+       MANGA PAGES SECTION
+    ============================================================ */
+    #manga-pages {
+      background: linear-gradient(to bottom, var(--dark1), var(--dark2));
+    }
+
+    .page-viewer {
+      position: relative;
+    }
+
+    /* Page tabs */
+    .page-tabs {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 48px;
+      border-bottom: 2px solid var(--gray1);
+    }
+    .page-tab {
+      font-family: 'Inconsolata', monospace;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gray3);
+      padding: 14px 28px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .page-tab::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--red);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .page-tab:hover { color: var(--light); }
+    .page-tab.active { color: var(--white); }
+    .page-tab.active::after { transform: scaleX(1); }
+
+    /* Manga pages CSS art */
+    .manga-page {
+      display: none;
+      animation: page-appear 0.4s ease forwards;
+    }
+    .manga-page.active { display: block; }
+    @keyframes page-appear {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Panel grid layouts */
+    .panel-grid {
+      display: grid;
+      gap: 4px;
+      background: var(--black);
+      border: 3px solid var(--gray1);
+      box-shadow: 0 20px 80px rgba(0,0,0,0.8);
+    }
+
+    /* PAGE 1 layout */
+    .page1-grid {
+      grid-template-rows: 45vh 25vh 30vh;
+      grid-template-columns: 60% 40%;
+    }
+
+    /* PAGE 2 layout */
+    .page2-grid {
+      grid-template-rows: 40vh 30vh 30vh;
+      grid-template-columns: 40% 60%;
+    }
+
+    /* PAGE 3 layout */
+    .page3-grid {
+      grid-template-rows: 35vh 35vh 30vh;
+      grid-template-columns: 50% 50%;
+    }
+
+    /* PAGE 4 layout */
+    .page4-grid {
+      grid-template-rows: 30vh 40vh 30vh;
+      grid-template-columns: 55% 45%;
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      background: var(--dark3);
+      border: 2px solid var(--black);
+    }
+    .panel.span-2 { grid-column: span 2; }
+    .panel.span-2-rows { grid-row: span 2; }
+
+    /* Panel content styles */
+    .panel-scene {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* SVG scene base */
+    .panel-scene svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Panel caption */
+    .panel-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--black);
+      padding: 8px 14px;
+      font-family: 'Special Elite', cursive;
+      font-size: 12px;
+      color: var(--light);
+      line-height: 1.4;
+      border-top: 2px solid var(--red);
+    }
+
+    /* Speech bubble */
+    .speech-bubble {
+      position: absolute;
+      background: var(--white);
+      color: var(--black);
+      padding: 10px 16px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      max-width: 80%;
+      border-radius: 2px;
+      border: 2px solid var(--black);
+      box-shadow: 4px 4px 0 var(--black);
+      z-index: 10;
+    }
+    .speech-bubble.warning {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--red);
+      box-shadow: 4px 4px 0 var(--red);
+      font-family: 'Inconsolata', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    .speech-bubble.blood {
+      background: transparent;
+      color: var(--red);
+      border-color: var(--red-dim);
+      font-family: 'Special Elite', cursive;
+      font-size: 16px;
+      letter-spacing: 3px;
+    }
+
+    /* Panel SFX text */
+    .panel-sfx {
+      position: absolute;
+      font-family: 'Bebas Neue', cursive;
+      color: rgba(255,255,255,0.08);
+      font-size: clamp(60px, 12vw, 140px);
+      letter-spacing: -4px;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 0;
+      mix-blend-mode: overlay;
+    }
+
+    /* ---- SVG scene helpers ---- */
+    .rain-line { stroke: rgba(180,210,255,0.5); stroke-width: 0.5; }
+    .ink-shadow { fill: rgba(0,0,0,0.7); }
+
+    /* Static effect on panels */
+    .panel-static {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 120px;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      animation: static-flicker 0.1s step-end infinite;
+    }
+    @keyframes static-flicker {
+      0%{opacity:0.04;background-position:0 0}
+      25%{opacity:0.07;background-position:60px 30px}
+      50%{opacity:0.03;background-position:20px 80px}
+      75%{opacity:0.06;background-position:90px 10px}
+      100%{opacity:0.04;background-position:40px 60px}
+    }
+
+    /* Page synopsis */
+    .page-synopsis {
+      margin-top: 32px;
+      padding: 24px 32px;
+      border-left: 4px solid var(--red);
+      background: rgba(255,255,255,0.02);
+    }
+    .page-synopsis-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 20px;
+      letter-spacing: 4px;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+    .page-synopsis p {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--gray4);
+    }
+
+    /* ============================================================
+       VISUAL THEMES / MOTIFS SECTION
+    ============================================================ */
+    #themes {
+      background: var(--dark2);
+    }
+
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .theme-tile {
+      position: relative;
+      padding: 40px 32px;
+      background: var(--dark3);
+      border: 1px solid var(--panel-border);
+      overflow: hidden;
+      transition: background 0.3s;
+      cursor: default;
+    }
+    .theme-tile:hover { background: var(--dark4); }
+    .theme-tile:hover .theme-icon { color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan); }
+    .theme-tile:hover .theme-line { width: 60px; }
+
+    .theme-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+      transition: color 0.3s, text-shadow 0.3s;
+      display: block;
+    }
+    .theme-name {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .theme-line {
+      width: 30px;
+      height: 2px;
+      background: var(--red);
+      margin-bottom: 12px;
+      transition: width 0.3s;
+    }
+    .theme-desc {
+      font-size: 13px;
+      color: var(--gray4);
+      line-height: 1.6;
+    }
+    .theme-bg-text {
+      position: absolute;
+      bottom: -16px;
+      right: -8px;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 80px;
+      color: rgba(255,255,255,0.02);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       TRANSMISSION / SIGNAL SECTION
+    ============================================================ */
+    #signal {
+      background: var(--near-black);
+      text-align: center;
+      padding: 120px 0;
+    }
+
+    .signal-tower {
+      width: 120px;
+      margin: 0 auto 48px;
+      position: relative;
+    }
+    .signal-rings {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .signal-ring {
+      position: absolute;
+      border: 1px solid var(--neon-cyan);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      animation: signal-pulse 3s ease-out infinite;
+    }
+    .signal-ring:nth-child(1){ width:40px; height:40px; animation-delay: 0s; }
+    .signal-ring:nth-child(2){ width:80px; height:80px; animation-delay: 0.6s; }
+    .signal-ring:nth-child(3){ width:120px; height:120px; animation-delay: 1.2s; }
+    .signal-ring:nth-child(4){ width:160px; height:160px; animation-delay: 1.8s; }
+    @keyframes signal-pulse {
+      0%  { transform:translate(-50%,-50%) scale(0); opacity:0.8; }
+      100%{ transform:translate(-50%,-50%) scale(1); opacity:0; }
+    }
+
+    .signal-quote {
+      font-family: 'Special Elite', cursive;
+      font-size: clamp(18px, 3vw, 26px);
+      color: var(--gray4);
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.7;
+      font-style: italic;
+    }
+    .signal-quote em {
+      color: var(--neon-cyan);
+      font-style: normal;
+    }
+
+    .signal-freq {
+      font-family: 'Inconsolata', monospace;
+      font-size: 12px;
+      letter-spacing: 6px;
+      color: var(--gray2);
+      margin-top: 48px;
+      animation: freq-flicker 2s step-end infinite;
+    }
+    @keyframes freq-flicker {
+      0%,100%{color:var(--gray2)}
+      20%{color:var(--red)}
+      22%{color:var(--gray2)}
+      80%{color:var(--neon-dim)}
+      82%{color:var(--gray2)}
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      position: relative;
+      z-index: 1;
+      background: var(--black);
+      border-top: 1px solid var(--gray1);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 36px;
+      letter-spacing: 8px;
+      color: var(--white);
+    }
+    .footer-logo span { color: var(--red); }
+
+    .footer-meta {
+      font-family: 'Inconsolata', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--gray3);
+      text-align: right;
+    }
+    .footer-meta a { color: var(--gray3); text-decoration: none; }
+    .footer-meta a:hover { color: var(--neon-cyan); }
+
+    /* ============================================================
+       MODAL (character detail)
+    ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-box {
+      background: var(--dark2);
+      border: 1px solid var(--gray1);
+      max-width: 800px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      position: relative;
+      box-shadow: 0 0 120px rgba(0,0,0,0.9);
+    }
+    .modal-image {
+      position: relative;
+      overflow: hidden;
+    }
+    .modal-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      filter: contrast(1.1) saturate(0.2) grayscale(0.7);
+    }
+    .modal-content {
+      padding: 40px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      background: var(--dark3);
+      border: 1px solid var(--gray2);
+      color: var(--white);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: var(--red); }
+    .modal-role {
+      font-family: 'Inconsolata', monospace;
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .modal-name {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 48px;
+      letter-spacing: 6px;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+    .modal-traits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .trait-tag {
+      font-family: 'Inconsolata', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--gray4);
+      border: 1px solid var(--gray1);
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+    .modal-desc {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--light);
+    }
+    .modal-divider {
+      height: 1px;
+      background: var(--gray1);
+      margin: 20px 0;
+    }
+    .modal-quote {
+      font-family: 'Special Elite', cursive;
+      font-size: 14px;
+      color: var(--gray4);
+      font-style: italic;
+      border-left: 3px solid var(--red);
+      padding-left: 16px;
+    }
+
+    /* ============================================================
+       SCROLL ANIMATIONS
+    ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .characters-grid { grid-template-columns: repeat(2, 1fr); }
+      .themes-grid { grid-template-columns: repeat(2, 1fr); }
+      .story-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .section-inner { padding: 0 24px; }
+      .characters-grid { grid-template-columns: repeat(2, 1fr); }
+      .themes-grid { grid-template-columns: 1fr; }
+      .modal-box { grid-template-columns: 1fr; }
+      .modal-image { height: 280px; }
+      footer { flex-direction: column; text-align: center; }
+      .footer-meta { text-align: center; }
+      .page1-grid, .page2-grid, .page3-grid, .page4-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .panel.span-2 { grid-column: span 1; }
+    }
+    @media (max-width: 480px) {
+      .characters-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Static noise canvas -->
+  <canvas id="static-canvas"></canvas>
+  <!-- Rain canvas -->
+  <canvas id="rain-canvas"></canvas>
+
+  <!-- ============================================================
+       NAVIGATION
+  ============================================================ -->
+  <nav id="main-nav">
+    <a href="#hero" class="nav-logo">BLACK STATIC</a>
+    <ul class="nav-links">
+      <li><a href="#story">Story</a></li>
+      <li><a href="#characters">Characters</a></li>
+      <li><a href="#manga-pages">Read</a></li>
+      <li><a href="#themes">Themes</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+
+    <!-- City skyline SVG -->
+    <svg class="city-silhouette" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cityGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a0a0a"/>
+          <stop offset="100%" stop-color="#000000"/>
+        </linearGradient>
+      </defs>
+      <!-- Radio tower -->
+      <g transform="translate(700,0)">
+        <line x1="0" y1="200" x2="0" y2="0" stroke="#1a1a1a" stroke-width="4"/>
+        <line x1="-40" y1="200" x2="0" y2="0" stroke="#1a1a1a" stroke-width="2"/>
+        <line x1="40" y1="200" x2="0" y2="0" stroke="#1a1a1a" stroke-width="2"/>
+        <line x1="-60" y1="260" x2="60" y2="260" stroke="#1a1a1a" stroke-width="3"/>
+        <line x1="-40" y1="220" x2="40" y2="220" stroke="#1a1a1a" stroke-width="2"/>
+        <circle cx="0" cy="0" r="4" fill="#cc1111" opacity="0.8">
+          <animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.4s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <!-- Buildings -->
+      <rect x="0" y="120" width="80" height="200" fill="url(#cityGrad)"/>
+      <rect x="85" y="80" width="60" height="240" fill="url(#cityGrad)"/>
+      <rect x="150" y="100" width="90" height="220" fill="url(#cityGrad)"/>
+      <rect x="245" y="60" width="70" height="260" fill="url(#cityGrad)"/>
+      <rect x="320" y="140" width="50" height="180" fill="url(#cityGrad)"/>
+      <rect x="375" y="90" width="80" height="230" fill="url(#cityGrad)"/>
+      <rect x="460" y="110" width="65" height="210" fill="url(#cityGrad)"/>
+      <rect x="530" y="70" width="55" height="250" fill="url(#cityGrad)"/>
+      <rect x="590" y="150" width="75" height="170" fill="url(#cityGrad)"/>
+      <rect x="670" y="180" width="25" height="140" fill="url(#cityGrad)"/>
+      <!-- Radio tower base building -->
+      <rect x="640" y="200" width="120" height="120" fill="url(#cityGrad)"/>
+      <rect x="760" y="130" width="60" height="190" fill="url(#cityGrad)"/>
+      <rect x="825" y="85" width="90" height="235" fill="url(#cityGrad)"/>
+      <rect x="920" y="110" width="70" height="210" fill="url(#cityGrad)"/>
+      <rect x="995" y="75" width="55" height="245" fill="url(#cityGrad)"/>
+      <rect x="1055" y="140" width="80" height="180" fill="url(#cityGrad)"/>
+      <rect x="1140" y="95" width="65" height="225" fill="url(#cityGrad)"/>
+      <rect x="1210" y="120" width="90" height="200" fill="url(#cityGrad)"/>
+      <rect x="1305" y="80" width="60" height="240" fill="url(#cityGrad)"/>
+      <rect x="1370" y="155" width="70" height="165" fill="url(#cityGrad)"/>
+      <!-- Neon window dots -->
+      <g fill="none">
+        <rect x="92" y="95" width="6" height="4" fill="rgba(0,229,255,0.3)"/>
+        <rect x="104" y="115" width="6" height="4" fill="rgba(0,229,255,0.2)"/>
+        <rect x="260" y="80" width="6" height="4" fill="rgba(26,111,255,0.3)"/>
+        <rect x="540" y="90" width="6" height="4" fill="rgba(0,229,255,0.25)"/>
+        <rect x="838" y="100" width="6" height="4" fill="rgba(0,229,255,0.2)"/>
+        <rect x="1010" y="90" width="6" height="4" fill="rgba(26,111,255,0.25)"/>
+      </g>
+    </svg>
+
+    <!-- Cover image -->
+    <div class="cover-container">
+      <div class="cover-image-wrap reveal">
+        <img
+          src="C:\Users\kesha\.gemini\antigravity\brain\00bbf47f-5690-41fe-80c7-baddead1645f\black_static_cover_1779462020289.png"
+          alt="BLACK STATIC manga cover — dark cyberpunk noir city with radio tower and protagonist"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <!-- Fallback cover art (CSS only) -->
+        <div style="display:none; width:100%; height:100%; background:linear-gradient(160deg,#000 0%,#0a0a0a 40%,#050c12 100%); position:relative; align-items:flex-end; justify-content:center; padding:20px;">
+          <svg width="100%" height="100%" viewBox="0 0 360 500" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;">
+            <!-- Dark sky -->
+            <rect width="360" height="500" fill="#020408"/>
+            <!-- Rain -->
+            <g stroke="rgba(140,180,220,0.3)" stroke-width="0.7">
+              <line x1="20" y1="0" x2="10" y2="60"/><line x1="50" y1="20" x2="40" y2="80"/>
+              <line x1="80" y1="0" x2="70" y2="60"/><line x1="110" y1="10" x2="100" y2="70"/>
+              <line x1="140" y1="0" x2="130" y2="60"/><line x1="170" y1="20" x2="160" y2="80"/>
+              <line x1="200" y1="0" x2="190" y2="60"/><line x1="230" y1="10" x2="220" y2="70"/>
+              <line x1="260" y1="0" x2="250" y2="60"/><line x1="290" y1="20" x2="280" y2="80"/>
+              <line x1="320" y1="0" x2="310" y2="60"/><line x1="350" y1="10" x2="340" y2="70"/>
+            </g>
+            <!-- Radio tower -->
+            <g stroke="#1a1a1a" stroke-width="3">
+              <line x1="180" y1="280" x2="180" y2="80"/>
+              <line x1="140" y1="280" x2="180" y2="80"/>
+              <line x1="220" y1="280" x2="180" y2="80"/>
+              <line x1="130" y1="340" x2="230" y2="340"/>
+              <line x1="145" y1="310" x2="215" y2="310"/>
+            </g>
+            <circle cx="180" cy="80" r="5" fill="#cc1111" opacity="0.9"/>
+            <!-- Figure silhouette -->
+            <g fill="#0d0d0d">
+              <!-- body -->
+              <rect x="155" y="380" width="50" height="100"/>
+              <!-- head -->
+              <ellipse cx="180" cy="370" rx="18" ry="22"/>
+              <!-- coat -->
+              <path d="M148 390 L130 480 L170 480 L170 390Z" fill="#090909"/>
+              <path d="M212 390 L230 480 L190 480 L190 390Z" fill="#090909"/>
+              <!-- camera -->
+              <rect x="195" y="400" width="28" height="20" rx="2" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+              <circle cx="209" cy="410" r="7" fill="#0d0d0d" stroke="#444" stroke-width="1.5"/>
+            </g>
+            <!-- City silhouette -->
+            <g fill="#050505">
+              <rect x="0" y="360" width="50" height="140"/>
+              <rect x="55" y="320" width="40" height="180"/>
+              <rect x="260" y="330" width="45" height="170"/>
+              <rect x="310" y="350" width="50" height="150"/>
+            </g>
+            <!-- Neon reflections on ground -->
+            <rect x="0" y="460" width="360" height="40" fill="rgba(0,10,20,0.95)"/>
+            <ellipse cx="180" cy="462" rx="60" ry="4" fill="rgba(0,229,255,0.06)"/>
+          </svg>
+        </div>
+        <div class="cover-glitch"></div>
+        <div class="cover-vignette"></div>
+      </div>
+
+      <div class="hero-title-block">
+        <div class="title-eyebrow">● SIGNAL ACTIVE ● NEO-NOIR THRILLER ●</div>
+        <h1 class="main-title">BLACK STATIC</h1>
+        <p class="tagline"><span>"</span>Some conspiracies don't hide. They broadcast.<span>"</span></p>
+        <div class="hero-meta">
+          <span>SEINEN MANGA</span>
+          <span>VOL. 01</span>
+          <span>AREN VEYL ARC</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-cue">scroll</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================================
+       STORY SECTION
+  ============================================================ -->
+  <section class="section" id="story">
+    <div class="section-inner">
+      <div class="section-label">File #0001 — Classified</div>
+      <h2 class="section-title reveal">THE STORY</h2>
+
+      <div class="story-grid">
+        <div class="story-text reveal">
+          <p>
+            In the rain-drowned coastal city of <strong>Vael Crest</strong>, fear has a frequency. Former detective <strong>Aren Veyl</strong> was stripped of his badge and framed for the murder of his own partner — a case closed by the same corrupt system he swore to protect.
+          </p>
+          <p>
+            Now he haunts crime scenes with a vintage analog camera, trading his badge for a press pass. One night, his lens finds something no one was meant to see: a mutilated corpse, its face surgically erased. Inside the dead man's coat — a cassette tape. The label reads: <strong>"STATIC DOESN'T LIE."</strong>
+          </p>
+          <p>
+            When Aren plays it, the voice on the tape is impossible. It belongs to his dead partner, now whispering warnings about <strong>The Choir</strong> — a shadow network embedded inside the police force, orchestrating murders from the dark. As assassins in white masks close in, Aren discovers the city's crimes aren't random. They're broadcast.
+          </p>
+        </div>
+
+        <div class="story-stats reveal reveal-delay-2">
+          <div class="stat-item">
+            <div class="stat-label">Setting</div>
+            <div class="stat-value">VAEL CREST</div>
+            <div class="stat-desc">A coastal city of surveillance towers, perpetual rain, and organized silence.</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Genre</div>
+            <div class="stat-value">NEO-NOIR THRILLER</div>
+            <div class="stat-desc">Psychological crime. Conspiracy. Urban paranoia.</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Antagonist</div>
+            <div class="stat-value">THE CHOIR</div>
+            <div class="stat-desc">A hidden network controlling homicide from within law enforcement.</div>
+          </div>
+
+          <!-- Cassette tape decoration -->
+          <div class="cassette-deco">
+            <div class="cassette-label">
+              <div class="cassette-tape-text">STATIC DOESN'T LIE</div>
+              <div class="cassette-subtitle">· SIDE A · CLASSIFIED ·</div>
+            </div>
+            <div class="cassette-reels">
+              <div class="reel"></div>
+              <div class="reel" style="animation-direction:reverse; animation-duration:3s;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================================
+       CHARACTERS SECTION
+  ============================================================ -->
+  <section class="section" id="characters">
+    <div class="section-inner">
+      <div class="section-label">Personnel Files — Restricted Access</div>
+      <h2 class="section-title reveal">CHARACTERS</h2>
+
+      <div class="characters-grid">
+
+        <!-- Aren Veyl -->
+        <div class="char-card reveal" id="char-card-0" onclick="openModal(0)">
+          <div class="char-number">01</div>
+          <div class="char-image">
+            <img
+              src="C:\Users\kesha\.gemini\antigravity\brain\00bbf47f-5690-41fe-80c7-baddead1645f\char_aren_veyl_1779462100019.png"
+              alt="Aren Veyl — former detective, crime-scene photographer"
+              onerror="this.style.display='none';"
+            />
+            <div class="char-overlay"></div>
+          </div>
+          <div class="char-info">
+            <div class="char-role">Protagonist</div>
+            <div class="char-name">AREN VEYL</div>
+            <div class="char-desc">Former detective. Framed. Analog camera. Looking for the truth.</div>
+          </div>
+        </div>
+
+        <!-- Lena Morcant -->
+        <div class="char-card reveal reveal-delay-1" id="char-card-1" onclick="openModal(1)">
+          <div class="char-number">02</div>
+          <div class="char-image">
+            <img
+              src="C:\Users\kesha\.gemini\antigravity\brain\00bbf47f-5690-41fe-80c7-baddead1645f\char_lena_morcant_1779462650657.png"
+              alt="Lena Morcant — investigative journalist"
+              onerror="this.style.display='none';"
+            />
+            <div class="char-overlay"></div>
+          </div>
+          <div class="char-info">
+            <div class="char-role">Ally / Journalist</div>
+            <div class="char-name">LENA MORCANT</div>
+            <div class="char-desc">Investigative journalist with evidence the city wants buried.</div>
+          </div>
+        </div>
+
+        <!-- Sol Grimm -->
+        <div class="char-card reveal reveal-delay-2" id="char-card-2" onclick="openModal(2)">
+          <div class="char-number">03</div>
+          <div class="char-image">
+            <img
+              src="C:\Users\kesha\.gemini\antigravity\brain\00bbf47f-5690-41fe-80c7-baddead1645f\char_sol_grimm_1779462682355.png"
+              alt="Detective Sol Grimm — morally ambiguous"
+              onerror="this.style.display='none';"
+            />
+            <div class="char-overlay"></div>
+          </div>
+          <div class="char-info">
+            <div class="char-role">Detective / Uncertain</div>
+            <div class="char-name">SOL GRIMM</div>
+            <div class="char-desc">Veteran detective. Scarred. Morally compromised. Watching everything.</div>
+          </div>
+        </div>
+
+        <!-- Choir Assassins -->
+        <div class="char-card reveal reveal-delay-3" id="char-card-3" onclick="openModal(3)">
+          <div class="char-number">04</div>
+          <div class="char-image">
+            <img
+              src="C:\Users\kesha\.gemini\antigravity\brain\00bbf47f-5690-41fe-80c7-baddead1645f\char_choir_assassin_1779462830146.png"
+              alt="The Choir Assassins — white-masked, silent"
+              onerror="this.style.display='none';"
+            />
+            <div class="char-overlay"></div>
+          </div>
+          <div class="char-info">
+            <div class="char-role">Antagonist / The Choir</div>
+            <div class="char-name">THE CHOIR</div>
+            <div class="char-desc">White-masked. Silent. Ordained by the system. Never miss.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Character Modal -->
+  <div class="modal-overlay" id="char-modal" role="dialog" aria-modal="true" onclick="closeModalOnBg(event)">
+    <div class="modal-box" id="modal-box">
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+      <div class="modal-image" id="modal-img-wrap">
+        <img id="modal-img" src="" alt="" />
+      </div>
+      <div class="modal-content">
+        <div class="modal-role" id="modal-role"></div>
+        <div class="modal-name" id="modal-name"></div>
+        <div class="modal-traits" id="modal-traits"></div>
+        <div class="modal-divider"></div>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-divider"></div>
+        <div class="modal-quote" id="modal-quote"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============================================================
+       MANGA PAGES
+  ============================================================ -->
+  <section class="section" id="manga-pages">
+    <div class="section-inner">
+      <div class="section-label">Chapter 01 — Static Exposure</div>
+      <h2 class="section-title reveal">READ THE CHAPTER</h2>
+
+      <div class="page-viewer reveal">
+        <!-- Tabs -->
+        <div class="page-tabs" role="tablist">
+          <button class="page-tab active" onclick="showPage(0, this)" role="tab" id="tab-0" aria-selected="true">Page 01</button>
+          <button class="page-tab" onclick="showPage(1, this)" role="tab" id="tab-1" aria-selected="false">Page 02</button>
+          <button class="page-tab" onclick="showPage(2, this)" role="tab" id="tab-2" aria-selected="false">Page 03</button>
+          <button class="page-tab" onclick="showPage(3, this)" role="tab" id="tab-3" aria-selected="false">Page 04</button>
+        </div>
+
+        <!-- ---- PAGE 1 ---- -->
+        <div class="manga-page active" id="manga-page-0">
+          <div class="panel-grid page1-grid">
+
+            <!-- Panel 1: Wide alley crime scene -->
+            <div class="panel span-2" style="min-height:240px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="neonPool" cx="50%" cy="80%" r="60%">
+                      <stop offset="0%" stop-color="rgba(0,229,255,0.15)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                    <radialGradient id="redPool" cx="45%" cy="85%" r="30%">
+                      <stop offset="0%" stop-color="rgba(180,0,0,0.2)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                    <linearGradient id="alleyGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#050505"/>
+                      <stop offset="100%" stop-color="#0a0a0a"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Background -->
+                  <rect width="900" height="380" fill="url(#alleyGrad)"/>
+                  <!-- Ground -->
+                  <rect x="0" y="280" width="900" height="100" fill="#060606"/>
+                  <!-- Neon glow -->
+                  <rect x="0" y="280" width="900" height="100" fill="url(#neonPool)"/>
+                  <rect x="0" y="280" width="900" height="100" fill="url(#redPool)"/>
+                  <!-- Buildings left -->
+                  <rect x="0" y="0" width="120" height="300" fill="#080808"/>
+                  <rect x="0" y="40" width="10" height="240" fill="#0d0d0d"/>
+                  <!-- Windows left -->
+                  <rect x="20" y="60" width="14" height="10" fill="rgba(0,229,255,0.2)"/>
+                  <rect x="20" y="90" width="14" height="10" fill="rgba(255,200,0,0.15)"/>
+                  <rect x="50" y="60" width="14" height="10" fill="rgba(0,229,255,0.1)"/>
+                  <rect x="80" y="80" width="14" height="10" fill="rgba(26,111,255,0.2)"/>
+                  <!-- Building right -->
+                  <rect x="760" y="0" width="140" height="300" fill="#070707"/>
+                  <rect x="780" y="50" width="14" height="10" fill="rgba(0,229,255,0.15)"/>
+                  <rect x="810" y="80" width="14" height="10" fill="rgba(255,100,0,0.1)"/>
+                  <rect x="850" y="60" width="14" height="10" fill="rgba(26,111,255,0.18)"/>
+                  <!-- Police tape lines -->
+                  <line x1="120" y1="220" x2="760" y2="220" stroke="rgba(255,220,0,0.4)" stroke-width="2" stroke-dasharray="8,6"/>
+                  <line x1="150" y1="240" x2="750" y2="240" stroke="rgba(255,220,0,0.25)" stroke-width="1.5" stroke-dasharray="6,8"/>
+                  <!-- Police figures (silhouettes) -->
+                  <g fill="#111">
+                    <ellipse cx="250" cy="255" rx="12" ry="16"/>
+                    <rect x="240" y="260" width="20" height="40"/>
+                    <ellipse cx="350" cy="250" rx="14" ry="18"/>
+                    <rect x="337" y="255" width="26" height="45"/>
+                    <ellipse cx="600" cy="260" rx="12" ry="16"/>
+                    <rect x="590" y="265" width="20" height="40"/>
+                    <ellipse cx="680" cy="252" rx="13" ry="17"/>
+                    <rect x="668" y="257" width="24" height="43"/>
+                  </g>
+                  <!-- Body outline on ground -->
+                  <g opacity="0.6">
+                    <ellipse cx="450" cy="290" rx="30" ry="18" fill="#0d0d0d" stroke="#1a1a1a" stroke-width="1"/>
+                    <rect x="430" y="280" width="80" height="25" rx="4" fill="#0a0a0a" stroke="#1a1a1a" stroke-width="1"/>
+                    <!-- Face erased — blank oval -->
+                    <ellipse cx="510" cy="283" rx="18" ry="13" fill="#0d0d0d" stroke="#333" stroke-width="1.5" stroke-dasharray="3,2"/>
+                    <!-- Cassette tape hint -->
+                    <rect x="455" y="300" width="22" height="14" rx="2" fill="#1a1a1a" stroke="#cc1111" stroke-width="1"/>
+                    <text x="466" y="310" font-size="4" fill="#cc1111" text-anchor="middle" font-family="monospace">STATIC</text>
+                  </g>
+                  <!-- Aren photographing -->
+                  <g fill="#0d0d0d">
+                    <ellipse cx="200" cy="265" rx="14" ry="18"/>
+                    <rect x="185" y="272" width="30" height="50"/>
+                    <!-- trench coat -->
+                    <rect x="178" y="272" width="15" height="50" fill="#080808"/>
+                    <rect x="215" y="272" width="15" height="50" fill="#080808"/>
+                    <!-- camera -->
+                    <rect x="207" y="278" width="22" height="16" rx="2" fill="#111" stroke="#333" stroke-width="1"/>
+                    <circle cx="218" cy="286" r="5" fill="#0a0a0a" stroke="#444" stroke-width="1"/>
+                    <!-- Flash effect -->
+                    <polygon points="229,283 234,278 238,283 234,288" fill="rgba(255,255,255,0.7)" opacity="0.8"/>
+                  </g>
+                  <!-- Rain -->
+                  <g stroke="rgba(140,180,220,0.25)" stroke-width="0.6">
+                    <line x1="100" y1="0" x2="90" y2="80"/><line x1="150" y1="10" x2="140" y2="90"/>
+                    <line x1="220" y1="0" x2="210" y2="80"/><line x1="280" y1="5" x2="270" y2="85"/>
+                    <line x1="340" y1="0" x2="330" y2="80"/><line x1="400" y1="10" x2="390" y2="90"/>
+                    <line x1="460" y1="0" x2="450" y2="80"/><line x1="520" y1="5" x2="510" y2="85"/>
+                    <line x1="580" y1="0" x2="570" y2="80"/><line x1="640" y1="10" x2="630" y2="90"/>
+                    <line x1="700" y1="0" x2="690" y2="80"/><line x1="760" y1="5" x2="750" y2="85"/>
+                    <line x1="820" y1="0" x2="810" y2="80"/><line x1="880" y1="10" x2="870" y2="90"/>
+                    <!-- mid rain -->
+                    <line x1="130" y1="80" x2="120" y2="160"/><line x1="190" y1="90" x2="180" y2="170"/>
+                    <line x1="250" y1="80" x2="240" y2="160"/><line x1="310" y1="85" x2="300" y2="165"/>
+                    <line x1="370" y1="80" x2="360" y2="160"/><line x1="430" y1="90" x2="420" y2="170"/>
+                    <line x1="490" y1="80" x2="480" y2="160"/><line x1="550" y1="85" x2="540" y2="165"/>
+                    <line x1="610" y1="80" x2="600" y2="160"/><line x1="670" y1="90" x2="660" y2="170"/>
+                    <line x1="730" y1="80" x2="720" y2="160"/><line x1="790" y1="85" x2="780" y2="165"/>
+                    <line x1="850" y1="80" x2="840" y2="160"/><line x1="170" y1="80" x2="160" y2="160"/>
+                  </g>
+                  <!-- Neon sign reflection -->
+                  <text x="130" y="40" font-size="14" fill="rgba(0,229,255,0.4)" font-family="monospace" transform="scale(1,-1) translate(0,-380)">VAEL CREST PD</text>
+                  <!-- Lightning highlight -->
+                  <rect x="0" y="0" width="900" height="380" fill="rgba(255,255,255,0.015)"/>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">A rain-soaked crime scene. The victim's face — surgically removed. Aren Veyl captures every detail.</div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Cassette tape close-up -->
+            <div class="panel" style="min-height:140px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <rect width="300" height="200" fill="#050505"/>
+                  <!-- Hands holding cassette -->
+                  <g fill="#1a1a1a">
+                    <rect x="60" y="120" width="180" height="60" rx="4"/>
+                    <rect x="50" y="130" width="30" height="55" rx="8"/>
+                    <rect x="220" y="130" width="30" height="55" rx="8"/>
+                  </g>
+                  <!-- Cassette body -->
+                  <rect x="75" y="70" width="150" height="95" rx="6" fill="#1a1a1a" stroke="#333" stroke-width="1.5"/>
+                  <rect x="85" y="80" width="130" height="55" rx="3" fill="#0d0d0d" stroke="#2a2a2a" stroke-width="1"/>
+                  <!-- Reels -->
+                  <circle cx="120" cy="108" r="18" fill="#111" stroke="#333" stroke-width="1.5"/>
+                  <circle cx="120" cy="108" r="8" fill="#0a0a0a" stroke="#444" stroke-width="1"/>
+                  <circle cx="180" cy="108" r="18" fill="#111" stroke="#333" stroke-width="1.5"/>
+                  <circle cx="180" cy="108" r="8" fill="#0a0a0a" stroke="#444" stroke-width="1"/>
+                  <!-- Tape label -->
+                  <rect x="90" y="82" width="120" height="40" rx="2" fill="#0f0f0f" stroke="#cc1111" stroke-width="1"/>
+                  <text x="150" y="97" font-size="7" fill="#cc1111" text-anchor="middle" font-family="monospace" letter-spacing="1">STATIC DOESN'T LIE</text>
+                  <text x="150" y="108" font-size="5" fill="#444" text-anchor="middle" font-family="monospace">SIDE A · CLASSIFIED</text>
+                  <!-- Glow -->
+                  <ellipse cx="150" cy="110" rx="70" ry="30" fill="rgba(204,17,17,0.06)"/>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption" style="font-size:10px;">Found inside the victim's coat: a cassette tape.</div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Rooftop watcher -->
+            <div class="panel" style="min-height:140px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="lightningGrad" cx="50%" cy="20%" r="60%">
+                      <stop offset="0%" stop-color="rgba(200,220,255,0.3)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="300" height="200" fill="#030303"/>
+                  <rect width="300" height="200" fill="url(#lightningGrad)"/>
+                  <!-- Lightning -->
+                  <polyline points="170,0 155,50 165,50 148,100 160,100 135,150" stroke="rgba(200,220,255,0.7)" stroke-width="2" fill="none"/>
+                  <!-- Rooftop edge -->
+                  <rect x="0" y="140" width="300" height="60" fill="#0a0a0a"/>
+                  <rect x="0" y="138" width="300" height="6" fill="#111"/>
+                  <!-- Hooded figure silhouette -->
+                  <g fill="#050505">
+                    <!-- hood / head -->
+                    <ellipse cx="220" cy="128" rx="18" ry="22"/>
+                    <!-- hood overhang -->
+                    <path d="M200 118 Q210 105 230 108 Q242 112 238 120 L220 130Z" fill="#040404"/>
+                    <!-- body -->
+                    <rect x="205" y="138" width="30" height="40"/>
+                    <!-- cloak -->
+                    <path d="M198 140 L195 200 L245 200 L242 140Z" fill="#040404"/>
+                  </g>
+                  <!-- Rain -->
+                  <g stroke="rgba(140,180,220,0.3)" stroke-width="0.6">
+                    <line x1="20" y1="0" x2="10" y2="60"/><line x1="60" y1="10" x2="50" y2="70"/>
+                    <line x1="100" y1="0" x2="90" y2="60"/><line x1="140" y1="5" x2="130" y2="65"/>
+                    <line x1="260" y1="0" x2="250" y2="60"/><line x1="290" y1="10" x2="280" y2="70"/>
+                  </g>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption" style="font-size:10px;">In a lightning flash — a hooded figure. Watching.</div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Aren's eyes close-up -->
+            <div class="panel span-2" style="min-height:160px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <rect width="900" height="160" fill="#040404"/>
+                  <!-- Dark circles, tired eyes close-up -->
+                  <g>
+                    <!-- Left eye -->
+                    <ellipse cx="320" cy="80" rx="80" ry="40" fill="#0a0a0a"/>
+                    <ellipse cx="320" cy="80" rx="60" ry="28" fill="#080808"/>
+                    <!-- Dark circle under eye -->
+                    <ellipse cx="320" cy="104" rx="65" ry="12" fill="#060606"/>
+                    <!-- Iris -->
+                    <circle cx="320" cy="80" r="22" fill="#111"/>
+                    <circle cx="320" cy="80" r="14" fill="#0a0a0a"/>
+                    <!-- Pupil reflection -->
+                    <circle cx="313" cy="73" r="4" fill="rgba(0,229,255,0.3)"/>
+                    <!-- Eyebrow -->
+                    <path d="M260 50 Q290 35 380 42" stroke="#1a1a1a" stroke-width="4" fill="none"/>
+                    <!-- Right eye -->
+                    <ellipse cx="580" cy="80" rx="80" ry="40" fill="#0a0a0a"/>
+                    <ellipse cx="580" cy="80" rx="60" ry="28" fill="#080808"/>
+                    <ellipse cx="580" cy="104" rx="65" ry="12" fill="#060606"/>
+                    <circle cx="580" cy="80" r="22" fill="#111"/>
+                    <circle cx="580" cy="80" r="14" fill="#0a0a0a"/>
+                    <circle cx="573" cy="73" r="4" fill="rgba(0,229,255,0.25)"/>
+                    <path d="M520 45 Q560 32 640 44" stroke="#1a1a1a" stroke-width="4" fill="none"/>
+                    <!-- Nose bridge -->
+                    <path d="M430 60 Q450 100 440 140" stroke="#111" stroke-width="6" fill="none"/>
+                  </g>
+                  <!-- Shadow gradient -->
+                  <rect width="900" height="160" fill="url(#eyeShadow)"/>
+                  <defs>
+                    <linearGradient id="eyeShadow" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="rgba(0,0,0,0.8)"/>
+                      <stop offset="20%" stop-color="rgba(0,0,0,0)"/>
+                      <stop offset="80%" stop-color="rgba(0,0,0,0)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0.8)"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="speech-bubble" style="top:20px; right:60px;">What is this... who put it here?</div>
+              </div>
+            </div>
+
+          </div>
+          <div class="page-synopsis">
+            <div class="page-synopsis-title">PAGE 01 — The Scene</div>
+            <p>A rain-soaked alley. A faceless corpse. Aren Veyl photographs the impossible — a mutilated body with its face surgically removed. Inside the victim's coat, he finds a cassette tape labeled "STATIC DOESN'T LIE." On the rooftop above, during a crack of lightning, a hooded watcher disappears into the dark.</p>
+          </div>
+        </div>
+
+        <!-- ---- PAGE 2 ---- -->
+        <div class="manga-page" id="manga-page-1">
+          <div class="panel-grid page2-grid">
+
+            <!-- Panel 1: Apartment darkness -->
+            <div class="panel span-2" style="min-height:200px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="lampLight" cx="38%" cy="50%" r="35%">
+                      <stop offset="0%" stop-color="rgba(200,160,80,0.12)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="900" height="280" fill="#030303"/>
+                  <rect width="900" height="280" fill="url(#lampLight)"/>
+                  <!-- Window rain streaks -->
+                  <rect x="700" y="0" width="180" height="280" fill="#040404" stroke="#111" stroke-width="2"/>
+                  <g stroke="rgba(140,180,220,0.2)" stroke-width="0.6">
+                    <line x1="720" y1="0" x2="712" y2="280"/><line x1="740" y1="0" x2="732" y2="280"/>
+                    <line x1="760" y1="0" x2="752" y2="280"/><line x1="780" y1="0" x2="772" y2="280"/>
+                    <line x1="800" y1="0" x2="792" y2="280"/><line x1="820" y1="0" x2="812" y2="280"/>
+                    <line x1="840" y1="0" x2="832" y2="280"/><line x1="860" y1="0" x2="852" y2="280"/>
+                  </g>
+                  <!-- Window cross bars -->
+                  <line x1="700" y1="140" x2="880" y2="140" stroke="#0d0d0d" stroke-width="6"/>
+                  <line x1="790" y1="0" x2="790" y2="280" stroke="#0d0d0d" stroke-width="4"/>
+                  <!-- Table surface -->
+                  <rect x="0" y="200" width="650" height="80" fill="#090909" stroke="#111" stroke-width="1"/>
+                  <!-- Cassette player -->
+                  <g fill="#141414" stroke="#1e1e1e" stroke-width="1">
+                    <rect x="100" y="145" width="200" height="65" rx="4"/>
+                    <rect x="110" y="155" width="100" height="40" rx="2" fill="#0d0d0d"/>
+                    <!-- Tape visible -->
+                    <rect x="115" y="160" width="90" height="28" rx="2" fill="#0a0a0a" stroke="#cc1111" stroke-width="0.8"/>
+                    <text x="160" y="172" font-size="4.5" fill="#cc1111" text-anchor="middle" font-family="monospace">STATIC</text>
+                    <circle cx="240" cy="165" r="10" fill="#111" stroke="#2a2a2a" stroke-width="1"/>
+                    <circle cx="270" cy="165" r="6" fill="#0d0d0d" stroke="#333" stroke-width="1"/>
+                  </g>
+                  <!-- Sound wave ripples -->
+                  <g stroke="rgba(200,200,200,0.12)" stroke-width="1" fill="none">
+                    <ellipse cx="300" cy="175" rx="20" ry="10"/>
+                    <ellipse cx="300" cy="175" rx="35" ry="18"/>
+                    <ellipse cx="300" cy="175" rx="52" ry="26"/>
+                    <ellipse cx="300" cy="175" rx="70" ry="35"/>
+                    <ellipse cx="300" cy="175" rx="90" ry="45"/>
+                  </g>
+                  <!-- Aren silhouette seated -->
+                  <g fill="#080808">
+                    <ellipse cx="400" cy="160" rx="22" ry="28"/>
+                    <rect x="368" y="175" width="65" height="80"/>
+                    <!-- head tilt / ear -->
+                    <path d="M377 165 Q395 140 418 155" fill="#070707"/>
+                  </g>
+                  <!-- Files/photos on table -->
+                  <g fill="#0d0d0d" stroke="#1a1a1a" stroke-width="0.5">
+                    <rect x="450" y="185" width="80" height="55" transform="rotate(-5 450 185)"/>
+                    <rect x="540" y="188" width="80" height="55" transform="rotate(3 540 188)"/>
+                  </g>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">Late. Alone. The apartment breathes only static.</div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Static waves -->
+            <div class="panel" style="min-height:160px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <rect width="360" height="220" fill="#020202"/>
+                  <!-- Static lines distorted -->
+                  <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+                    <line x1="0" y1="20" x2="360" y2="20"/>
+                    <line x1="0" y1="40" x2="360" y2="40"/>
+                    <line x1="0" y1="60" x2="360" y2="58"/>
+                    <line x1="0" y1="80" x2="360" y2="82"/>
+                    <line x1="0" y1="100" x2="360" y2="98"/>
+                    <line x1="0" y1="120" x2="360" y2="124"/>
+                    <line x1="0" y1="140" x2="360" y2="138"/>
+                    <line x1="0" y1="160" x2="360" y2="162"/>
+                    <line x1="0" y1="180" x2="360" y2="178"/>
+                    <line x1="0" y1="200" x2="360" y2="204"/>
+                  </g>
+                  <!-- White noise bars -->
+                  <g fill="rgba(255,255,255,0.04)">
+                    <rect x="40" y="55" width="280" height="8"/>
+                    <rect x="20" y="95" width="100" height="6"/>
+                    <rect x="200" y="95" width="130" height="6"/>
+                    <rect x="60" y="115" width="240" height="4"/>
+                  </g>
+                  <!-- Voice waveform -->
+                  <polyline
+                    points="0,110 20,100 30,115 45,85 60,120 80,95 95,130 110,80 130,110 150,70 165,115 180,90 200,125 215,75 230,110 250,88 265,120 280,80 295,105 310,95 330,115 345,100 360,110"
+                    stroke="rgba(0,229,255,0.5)" stroke-width="2" fill="none"/>
+                  <!-- STATIC label -->
+                  <text x="180" y="185" font-size="28" fill="rgba(255,255,255,0.04)" text-anchor="middle" font-family="'Bebas Neue', cursive" letter-spacing="4">STATIC</text>
+                </svg>
+                <div class="panel-static" style="opacity:0.12;"></div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Voice warning close-up text panel -->
+            <div class="panel" style="min-height:160px; background:#020202; display:flex; align-items:center; justify-content:center; padding: 24px;">
+              <div style="text-align:center; width:100%;">
+                <div style="font-family:'Inconsolata',monospace; font-size:9px; color:var(--red); letter-spacing:4px; margin-bottom:16px;">// TAPE PLAYBACK //</div>
+                <div style="font-family:'Special Elite',cursive; font-size:clamp(13px,1.8vw,18px); color:rgba(200,200,200,0.9); line-height:1.8; text-shadow:0 0 20px rgba(200,200,200,0.1);">
+                  "...Aren...<br/>
+                  <span style="color:rgba(255,255,255,0.5);">…listen…</span><br/>
+                  <strong style="color:#ffffff;">The Choir controls<br/>homicide division.</strong><br/>
+                  <span style="color:rgba(200,200,200,0.6);">Trust…</span><br/>
+                  <strong style="color:var(--red); letter-spacing:4px; font-size:1.2em;">nobody."</strong>
+                </div>
+                <div style="margin-top:20px; font-family:'Inconsolata',monospace; font-size:8px; color:var(--gray2); letter-spacing:3px;">— UNIDENTIFIED SPEAKER · FREQ. 87.3 —</div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Aren's shocked expression -->
+            <div class="panel span-2" style="min-height:160px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <rect width="900" height="200" fill="#030303"/>
+                  <!-- Face close up - dramatic crop -->
+                  <g>
+                    <!-- skin base -->
+                    <ellipse cx="450" cy="120" rx="200" ry="160" fill="#0d0d0d"/>
+                    <!-- shadowed cheeks -->
+                    <ellipse cx="310" cy="130" rx="90" ry="60" fill="#080808"/>
+                    <ellipse cx="590" cy="130" rx="90" ry="60" fill="#080808"/>
+                    <!-- Eyes wide open shock -->
+                    <!-- Left eye -->
+                    <ellipse cx="340" cy="105" rx="48" ry="30" fill="#0a0a0a"/>
+                    <circle cx="340" cy="105" r="22" fill="#0d0d0d"/>
+                    <circle cx="340" cy="105" r="14" fill="#060606"/>
+                    <circle cx="332" cy="97" r="5" fill="rgba(255,255,255,0.15)"/>
+                    <!-- Right eye -->
+                    <ellipse cx="560" cy="105" rx="48" ry="30" fill="#0a0a0a"/>
+                    <circle cx="560" cy="105" r="22" fill="#0d0d0d"/>
+                    <circle cx="560" cy="105" r="14" fill="#060606"/>
+                    <circle cx="552" cy="97" r="5" fill="rgba(255,255,255,0.15)"/>
+                    <!-- Nose -->
+                    <path d="M440 105 Q450 140 465 155" stroke="#080808" stroke-width="5" fill="none"/>
+                    <!-- Parted lips -->
+                    <path d="M400 165 Q450 178 500 165" stroke="#0a0a0a" stroke-width="4" fill="#060606"/>
+                    <!-- Eyebrows raised -->
+                    <path d="M292 75 Q330 55 388 68" stroke="#111" stroke-width="5" fill="none"/>
+                    <path d="M512 68 Q550 55 608 70" stroke="#111" stroke-width="5" fill="none"/>
+                    <!-- Dark circles + sweat -->
+                    <ellipse cx="340" cy="128" rx="50" ry="10" fill="#060606"/>
+                    <ellipse cx="560" cy="128" rx="50" ry="10" fill="#060606"/>
+                  </g>
+                  <!-- Vignette -->
+                  <defs>
+                    <radialGradient id="faceVig" cx="50%" cy="50%" r="60%">
+                      <stop offset="40%" stop-color="rgba(0,0,0,0)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0.9)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="900" height="200" fill="url(#faceVig)"/>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="speech-bubble warning" style="top:20px; left:40px; font-size:11px;">That voice...<br/>That's impossible. He's DEAD.</div>
+              </div>
+            </div>
+
+          </div>
+          <div class="page-synopsis">
+            <div class="page-synopsis-title">PAGE 02 — The Tape</div>
+            <p>Alone in his dark apartment, Aren plays the tape. Static fills the room — then a voice. His dead partner's voice, warning him: "The Choir controls homicide division. Trust nobody." Hidden beneath distorted choir music, Aren discovers coordinates buried in the static.</p>
+          </div>
+        </div>
+
+        <!-- ---- PAGE 3 ---- -->
+        <div class="manga-page" id="manga-page-2">
+          <div class="panel-grid page3-grid">
+
+            <!-- Panel 1: Lena at the door -->
+            <div class="panel" style="min-height:180px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <rect width="400" height="280" fill="#040404"/>
+                  <!-- Door frame -->
+                  <rect x="120" y="0" width="160" height="260" fill="#0a0a0a" stroke="#1a1a1a" stroke-width="3"/>
+                  <rect x="130" y="10" width="140" height="240" fill="#080808"/>
+                  <!-- Door light from hallway -->
+                  <rect x="130" y="10" width="140" height="240" fill="rgba(200,160,80,0.06)"/>
+                  <!-- Lena silhouette -->
+                  <g fill="#0d0d0d">
+                    <ellipse cx="200" cy="60" rx="20" ry="25"/>
+                    <rect x="178" y="78" width="44" height="100"/>
+                    <!-- coat -->
+                    <path d="M170 80 L155 240 L195 240 L195 80Z" fill="#090909"/>
+                    <path d="M230 80 L245 240 L205 240 L205 80Z" fill="#090909"/>
+                    <!-- High collar -->
+                    <rect x="185" y="68" width="30" height="20" fill="#0a0a0a"/>
+                    <!-- Files/dossier under arm -->
+                    <rect x="240" y="130" width="45" height="30" fill="#111" stroke="#2a2a2a" stroke-width="1"/>
+                  </g>
+                  <!-- Rain on figure -->
+                  <g stroke="rgba(140,180,220,0.3)" stroke-width="0.6">
+                    <line x1="150" y1="0" x2="142" y2="60"/><line x1="170" y1="0" x2="162" y2="60"/>
+                    <line x1="190" y1="0" x2="182" y2="60"/><line x1="210" y1="0" x2="202" y2="60"/>
+                    <line x1="230" y1="0" x2="222" y2="60"/><line x1="250" y1="0" x2="242" y2="60"/>
+                  </g>
+                  <!-- Aren shocked reaction at left -->
+                  <g fill="#070707">
+                    <ellipse cx="60" cy="140" rx="18" ry="22"/>
+                    <rect x="44" y="155" width="32" height="100"/>
+                  </g>
+                  <!-- Panel border glow -->
+                  <rect x="0" y="0" width="400" height="280" fill="none" stroke="rgba(200,160,80,0.08)" stroke-width="6"/>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">Lena Morcant. Uninvited. Dangerous. Necessary.</div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Evidence spread -->
+            <div class="panel" style="min-height:180px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <rect width="460" height="280" fill="#030303"/>
+                  <!-- Floor/table surface -->
+                  <rect x="0" y="180" width="460" height="100" fill="#080808"/>
+                  <!-- Scattered evidence photos and files -->
+                  <g fill="#0d0d0d" stroke="#1a1a1a" stroke-width="1">
+                    <rect x="20" y="160" width="100" height="70" transform="rotate(-8 20 160)"/>
+                    <rect x="140" y="155" width="100" height="70" transform="rotate(3 140 155)"/>
+                    <rect x="260" y="158" width="100" height="70" transform="rotate(-4 260 158)"/>
+                    <rect x="360" y="162" width="80" height="60" transform="rotate(6 360 162)"/>
+                  </g>
+                  <!-- Red string connections -->
+                  <g stroke="rgba(204,17,17,0.4)" stroke-width="1.5">
+                    <line x1="70" y1="185" x2="190" y2="180"/>
+                    <line x1="190" y1="180" x2="310" y2="182"/>
+                    <line x1="310" y1="182" x2="400" y2="185"/>
+                    <line x1="190" y1="180" x2="70" y2="240"/>
+                    <line x1="310" y1="182" x2="400" y2="240"/>
+                  </g>
+                  <!-- Pushpin dots -->
+                  <g fill="#cc1111">
+                    <circle cx="70" cy="185" r="4"/><circle cx="190" cy="180" r="4"/>
+                    <circle cx="310" cy="182" r="4"/><circle cx="400" cy="185" r="4"/>
+                  </g>
+                  <!-- THE CHOIR text -->
+                  <text x="230" y="100" font-size="22" fill="rgba(204,17,17,0.15)" text-anchor="middle" font-family="'Bebas Neue',cursive" letter-spacing="4">THE CHOIR</text>
+                  <!-- Profile photos (simple silhouette placeholders) -->
+                  <g fill="#111">
+                    <ellipse cx="70" cy="165" rx="12" ry="15"/>
+                    <ellipse cx="190" cy="160" rx="12" ry="15"/>
+                    <ellipse cx="310" cy="163" rx="12" ry="15"/>
+                    <ellipse cx="400" cy="167" rx="10" ry="13"/>
+                  </g>
+                  <div class="panel-static"></div>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">The evidence. Eleven murders. One pattern. All connected to The Choir.</div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Window shattering sniper -->
+            <div class="panel span-2" style="min-height:180px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="bulletFlash" cx="20%" cy="50%" r="40%">
+                      <stop offset="0%" stop-color="rgba(255,220,100,0.5)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="900" height="220" fill="#020202"/>
+                  <rect width="900" height="220" fill="url(#bulletFlash)"/>
+                  <!-- Shattered window -->
+                  <g stroke="rgba(200,220,255,0.6)" stroke-width="1.5" fill="none">
+                    <line x1="180" y1="110" x2="0" y2="0"/>
+                    <line x1="180" y1="110" x2="60" y2="0"/>
+                    <line x1="180" y1="110" x2="0" y2="80"/>
+                    <line x1="180" y1="110" x2="0" y2="160"/>
+                    <line x1="180" y1="110" x2="40" y2="220"/>
+                    <line x1="180" y1="110" x2="140" y2="220"/>
+                    <line x1="180" y1="110" x2="220" y2="220"/>
+                    <line x1="180" y1="110" x2="280" y2="220"/>
+                    <line x1="180" y1="110" x2="300" y2="80"/>
+                    <line x1="180" y1="110" x2="280" y2="0"/>
+                    <line x1="180" y1="110" x2="200" y2="0"/>
+                    <!-- Glass shard polygons -->
+                    <polygon points="180,110 0,0 60,0"/>
+                    <polygon points="180,110 0,0 0,80"/>
+                    <polygon points="180,110 0,80 0,160"/>
+                    <polygon points="180,110 280,0 300,80"/>
+                  </g>
+                  <!-- Bullet hole center -->
+                  <circle cx="180" cy="110" r="8" fill="#050505" stroke="rgba(255,220,100,0.6)" stroke-width="2"/>
+                  <!-- Flying glass shards -->
+                  <g fill="rgba(200,220,255,0.3)">
+                    <polygon points="350,80 370,60 380,85"/>
+                    <polygon points="400,120 430,100 420,135"/>
+                    <polygon points="480,60 510,50 495,80"/>
+                    <polygon points="520,140 550,125 540,160"/>
+                  </g>
+                  <!-- Characters diving -->
+                  <g fill="#090909">
+                    <!-- Aren diving left -->
+                    <ellipse cx="650" cy="100" rx="16" ry="20"/>
+                    <path d="M634 110 L580 150 L700 170 L720 120Z" fill="#070707"/>
+                  </g>
+                  <!-- SFX -->
+                  <text x="500" y="160" font-size="60" fill="rgba(255,200,0,0.06)" font-family="'Bebas Neue',cursive" letter-spacing="-2">CRACK</text>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="speech-bubble warning" style="top:16px; right:40px; font-size:11px;">SNIPER! GET DOWN!</div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Camera flash blinding assassin -->
+            <div class="panel span-2" style="min-height:160px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="flashGrad" cx="45%" cy="50%" r="40%">
+                      <stop offset="0%" stop-color="rgba(255,255,255,0.95)"/>
+                      <stop offset="30%" stop-color="rgba(255,255,255,0.4)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="900" height="180" fill="#040404"/>
+                  <!-- Staircase suggestion -->
+                  <g fill="#080808" stroke="#111" stroke-width="1">
+                    <rect x="0" y="100" width="900" height="80"/>
+                    <rect x="0" y="80" width="160" height="100"/>
+                    <rect x="0" y="60" width="80" height="120"/>
+                  </g>
+                  <!-- Camera flash blast -->
+                  <rect width="900" height="180" fill="url(#flashGrad)"/>
+                  <!-- Aren arm extended with camera -->
+                  <g fill="#0a0a0a">
+                    <rect x="300" y="80" width="120" height="18" rx="4" transform="rotate(-20 300 80)"/>
+                    <!-- camera box -->
+                    <rect x="380" y="55" width="50" height="38" rx="3" fill="#111" stroke="#2a2a2a" stroke-width="1"/>
+                    <circle cx="405" cy="74" r="12" fill="#0a0a0a" stroke="#333" stroke-width="1.5"/>
+                  </g>
+                  <!-- Assassin recoiling (white mask visible) -->
+                  <g fill="#0d0d0d">
+                    <ellipse cx="640" cy="80" rx="25" ry="30"/>
+                    <!-- white mask -->
+                    <ellipse cx="640" cy="75" rx="22" ry="20" fill="#e8e8e8" stroke="#ccc" stroke-width="1"/>
+                    <!-- mask eyes - two dark ovals -->
+                    <ellipse cx="631" cy="73" rx="5" ry="7" fill="#1a1a1a"/>
+                    <ellipse cx="649" cy="73" rx="5" ry="7" fill="#1a1a1a"/>
+                    <!-- recoil arms -->
+                    <rect x="615" y="90" width="50" height="60"/>
+                    <path d="M615 90 L590 140 L630 160 L640 130Z" fill="#090909"/>
+                    <path d="M665 90 L700 120 L680 160 L650 130Z" fill="#090909"/>
+                  </g>
+                  <!-- Flash text SFX -->
+                  <text x="180" y="120" font-size="70" fill="rgba(255,255,255,0.06)" font-family="'Bebas Neue',cursive" letter-spacing="-2">FLASH</text>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">Aren raises his camera. One flash. The assassin staggers, blinded.</div>
+              </div>
+            </div>
+
+          </div>
+          <div class="page-synopsis">
+            <div class="page-synopsis-title">PAGE 03 — The Arrival</div>
+            <p>Lena Morcant arrives at Aren's apartment with a dossier connecting eleven murders to The Choir. Before they can speak, a sniper round shatters the window. Masked assassins storm the staircase. Aren blinds the nearest one with a camera flash and the chase begins.</p>
+          </div>
+        </div>
+
+        <!-- ---- PAGE 4 ---- -->
+        <div class="manga-page" id="manga-page-3">
+          <div class="panel-grid page4-grid">
+
+            <!-- Panel 1: Rooftop escape -->
+            <div class="panel" style="min-height:160px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="heliLight" cx="70%" cy="0%" r="60%">
+                      <stop offset="0%" stop-color="rgba(255,240,200,0.2)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="480" height="220" fill="#020202"/>
+                  <rect width="480" height="220" fill="url(#heliLight)"/>
+                  <!-- City skyline rooftop perspective -->
+                  <g fill="#050505">
+                    <rect x="0" y="140" width="480" height="80"/>
+                    <rect x="0" y="80" width="60" height="140"/>
+                    <rect x="400" y="90" width="80" height="130"/>
+                  </g>
+                  <!-- Helicopter silhouette -->
+                  <g fill="#0a0a0a" transform="translate(340, 20)">
+                    <ellipse cx="0" cy="10" rx="40" ry="14"/>
+                    <rect x="-5" y="20" width="4" height="30"/>
+                    <ellipse cx="-3" cy="52" rx="10" ry="5"/>
+                    <!-- Rotors -->
+                    <line x1="-60" y1="5" x2="60" y2="5" stroke="#111" stroke-width="3"/>
+                    <!-- Searchlight beam -->
+                    <polygon points="0,22 -40,100 40,100" fill="rgba(255,240,200,0.06)"/>
+                  </g>
+                  <!-- Rain -->
+                  <g stroke="rgba(140,180,220,0.25)" stroke-width="0.6">
+                    <line x1="40" y1="0" x2="32" y2="80"/><line x1="80" y1="0" x2="72" y2="80"/>
+                    <line x1="120" y1="0" x2="112" y2="80"/><line x1="160" y1="0" x2="152" y2="80"/>
+                    <line x1="200" y1="0" x2="192" y2="80"/><line x1="240" y1="0" x2="232" y2="80"/>
+                    <line x1="280" y1="0" x2="272" y2="80"/><line x1="320" y1="0" x2="312" y2="80"/>
+                  </g>
+                  <!-- Running figures -->
+                  <g fill="#0d0d0d">
+                    <!-- Aren running -->
+                    <ellipse cx="160" cy="120" rx="14" ry="18"/>
+                    <path d="M148 132 L120 200 L200 200 L182 140Z" fill="#090909"/>
+                    <path d="M174 132 L200 190" stroke="#0d0d0d" stroke-width="10"/>
+                    <!-- Lena running -->
+                    <ellipse cx="220" cy="118" rx="13" ry="17"/>
+                    <path d="M208 128 L190 200 L260 200 L248 138Z" fill="#090909"/>
+                  </g>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">Across rooftops. Helicopters sweep the city with searchlights.</div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Darkroom photo developing -->
+            <div class="panel" style="min-height:160px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="redSafe" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="rgba(120,0,0,0.25)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="400" height="220" fill="#030000"/>
+                  <rect width="400" height="220" fill="url(#redSafe)"/>
+                  <!-- Development tray -->
+                  <rect x="60" y="130" width="280" height="70" rx="4" fill="#0a0000" stroke="#1a0000" stroke-width="2"/>
+                  <!-- Chemical liquid -->
+                  <rect x="65" y="135" width="270" height="60" rx="3" fill="#080000" opacity="0.9"/>
+                  <!-- Photo developing - ghost image appearing -->
+                  <rect x="90" y="145" width="220" height="42" rx="2" fill="#0f0000" stroke="#200000" stroke-width="1"/>
+                  <!-- Emerging figure silhouette on photo -->
+                  <g opacity="0.6">
+                    <ellipse cx="200" cy="158" rx="18" ry="22" fill="#1a0a0a"/>
+                    <rect x="183" y="172" width="34" height="15" fill="#150808"/>
+                    <!-- Stitched eyes on the figure -->
+                    <g stroke="#cc1111" stroke-width="1" fill="none">
+                      <line x1="187" y1="156" x2="197" y2="156"/>
+                      <line x1="190" y1="153" x2="190" y2="159"/>
+                      <line x1="193" y1="153" x2="193" y2="159"/>
+                      <line x1="196" y1="153" x2="196" y2="159"/>
+                      <line x1="203" y1="156" x2="213" y2="156"/>
+                      <line x1="206" y1="153" x2="206" y2="159"/>
+                      <line x1="209" y1="153" x2="209" y2="159"/>
+                      <line x1="212" y1="153" x2="212" y2="159"/>
+                    </g>
+                  </g>
+                  <!-- Blood text emerging below -->
+                  <text x="200" y="200" font-size="9" fill="rgba(180,0,0,0.7)" text-anchor="middle" font-family="'Special Elite',cursive" letter-spacing="3">STOP LOOKING.</text>
+                  <!-- Developing ripple -->
+                  <ellipse cx="200" cy="163" rx="50" ry="20" fill="rgba(100,0,0,0.1)" stroke="rgba(100,0,0,0.2)" stroke-width="1"/>
+                  <!-- Aren hands -->
+                  <g fill="#0d0808">
+                    <rect x="60" y="175" width="30" height="50" rx="8"/>
+                    <rect x="310" y="175" width="30" height="50" rx="8"/>
+                  </g>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">The photograph develops slowly. A face emerges. Stitched eyes. Open.</div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Horrifying photo close-up -->
+            <div class="panel span-2" style="min-height:200px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <rect width="900" height="260" fill="#040000"/>
+                  <!-- Photograph frame -->
+                  <rect x="250" y="20" width="400" height="230" rx="2" fill="#0a0000" stroke="#1a0000" stroke-width="3"/>
+                  <!-- Photo content - dead partner face -->
+                  <g>
+                    <ellipse cx="450" cy="110" rx="120" ry="130" fill="#0f0505"/>
+                    <!-- Stitched shut eyes close-up -->
+                    <g stroke="#cc1111" stroke-width="2.5" fill="none">
+                      <!-- Left eye stitches -->
+                      <ellipse cx="390" cy="100" rx="30" ry="16" stroke="#0d0000" stroke-width="1"/>
+                      <line x1="362" y1="100" x2="420" y2="100"/>
+                      <line x1="368" y1="86" x2="368" y2="114"/>
+                      <line x1="380" y1="84" x2="380" y2="116"/>
+                      <line x1="392" y1="84" x2="392" y2="116"/>
+                      <line x1="404" y1="84" x2="404" y2="116"/>
+                      <line x1="416" y1="86" x2="416" y2="114"/>
+                      <!-- Right eye stitches -->
+                      <ellipse cx="510" cy="100" rx="30" ry="16" stroke="#0d0000" stroke-width="1"/>
+                      <line x1="482" y1="100" x2="540" y2="100"/>
+                      <line x1="488" y1="86" x2="488" y2="114"/>
+                      <line x1="500" y1="84" x2="500" y2="116"/>
+                      <line x1="512" y1="84" x2="512" y2="116"/>
+                      <line x1="524" y1="84" x2="524" y2="116"/>
+                      <line x1="536" y1="86" x2="536" y2="114"/>
+                    </g>
+                    <!-- Mouth -->
+                    <path d="M390 155 Q450 168 510 155" stroke="#0a0000" stroke-width="3" fill="none"/>
+                  </g>
+                  <!-- Blood text STOP LOOKING written below on photo -->
+                  <text x="450" y="222" font-size="20" fill="rgba(180,0,0,0.85)" text-anchor="middle" font-family="'Special Elite',cursive" letter-spacing="5">S T O P  L O O K I N G .</text>
+                  <!-- Blood drips -->
+                  <g fill="rgba(150,0,0,0.4)">
+                    <ellipse cx="330" cy="230" rx="4" ry="8"/>
+                    <ellipse cx="380" cy="232" rx="3" ry="10"/>
+                    <ellipse cx="560" cy="229" rx="4" ry="7"/>
+                    <ellipse cx="610" cy="231" rx="3" ry="9"/>
+                  </g>
+                  <!-- Aren's horrified reaction at edge -->
+                  <g fill="#060606">
+                    <ellipse cx="100" cy="130" rx="35" ry="42"/>
+                    <!-- wide eye -->
+                    <ellipse cx="90" cy="122" rx="16" ry="12" fill="#080808"/>
+                    <circle cx="90" cy="122" r="8" fill="#050505"/>
+                    <ellipse cx="115" cy="122" rx="16" ry="12" fill="#080808"/>
+                    <circle cx="115" cy="122" r="8" fill="#050505"/>
+                    <!-- open mouth -->
+                    <path d="M75 148 Q100 160 125 148" fill="#040404" stroke="#0a0a0a" stroke-width="2"/>
+                  </g>
+                </svg>
+                <div class="panel-static"></div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Radio tower final shot -->
+            <div class="panel span-2" style="min-height:180px;">
+              <div class="panel-scene">
+                <svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="towerGlow" cx="50%" cy="20%" r="50%">
+                      <stop offset="0%" stop-color="rgba(204,17,17,0.12)"/>
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                    </radialGradient>
+                    <linearGradient id="stormSky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#010101"/>
+                      <stop offset="100%" stop-color="#030508"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="900" height="200" fill="url(#stormSky)"/>
+                  <rect width="900" height="200" fill="url(#towerGlow)"/>
+                  <!-- Storm clouds suggestion -->
+                  <g fill="#060606">
+                    <ellipse cx="150" cy="30" rx="120" ry="40"/>
+                    <ellipse cx="300" cy="20" rx="100" ry="35"/>
+                    <ellipse cx="600" cy="25" rx="140" ry="45"/>
+                    <ellipse cx="780" cy="35" rx="100" ry="38"/>
+                  </g>
+                  <!-- Radio tower centered, tall -->
+                  <g stroke="#1a1a1a">
+                    <line x1="450" y1="200" x2="450" y2="0" stroke-width="6"/>
+                    <line x1="350" y1="200" x2="450" y2="0" stroke-width="3"/>
+                    <line x1="550" y1="200" x2="450" y2="0" stroke-width="3"/>
+                    <!-- horizontal struts -->
+                    <line x1="390" y1="180" x2="510" y2="180" stroke-width="3"/>
+                    <line x1="400" y1="150" x2="500" y2="150" stroke-width="2.5"/>
+                    <line x1="412" y1="120" x2="488" y2="120" stroke-width="2"/>
+                    <line x1="422" y1="90" x2="478" y2="90" stroke-width="2"/>
+                    <line x1="432" y1="60" x2="468" y2="60" stroke-width="1.5"/>
+                    <line x1="440" y1="35" x2="460" y2="35" stroke-width="1.5"/>
+                  </g>
+                  <!-- Signal rings broadcasting from tip -->
+                  <g stroke="rgba(204,17,17,0.3)" fill="none">
+                    <circle cx="450" cy="5" r="20" stroke-width="1"/>
+                    <circle cx="450" cy="5" r="40" stroke-width="0.8"/>
+                    <circle cx="450" cy="5" r="65" stroke-width="0.6"/>
+                    <circle cx="450" cy="5" r="95" stroke-width="0.4"/>
+                    <circle cx="450" cy="5" r="130" stroke-width="0.3"/>
+                  </g>
+                  <!-- Tip warning light -->
+                  <circle cx="450" cy="3" r="5" fill="#cc1111" opacity="0.9"/>
+                  <!-- City below -->
+                  <g fill="#040404">
+                    <rect x="0" y="150" width="60" height="50"/>
+                    <rect x="65" y="120" width="50" height="80"/>
+                    <rect x="120" y="140" width="70" height="60"/>
+                    <rect x="200" y="110" width="55" height="90"/>
+                    <rect x="615" y="115" width="55" height="85"/>
+                    <rect x="680" y="135" width="70" height="65"/>
+                    <rect x="760" y="120" width="50" height="80"/>
+                    <rect x="820" y="150" width="80" height="50"/>
+                  </g>
+                  <!-- Rain full coverage -->
+                  <g stroke="rgba(140,180,220,0.2)" stroke-width="0.6">
+                    <line x1="50" y1="0" x2="40" y2="80"/><line x1="100" y1="5" x2="90" y2="85"/>
+                    <line x1="150" y1="0" x2="140" y2="80"/><line x1="200" y1="0" x2="190" y2="80"/>
+                    <line x1="250" y1="5" x2="240" y2="85"/><line x1="300" y1="0" x2="290" y2="80"/>
+                    <line x1="350" y1="0" x2="340" y2="80"/><line x1="550" y1="0" x2="540" y2="80"/>
+                    <line x1="600" y1="5" x2="590" y2="85"/><line x1="650" y1="0" x2="640" y2="80"/>
+                    <line x1="700" y1="0" x2="690" y2="80"/><line x1="750" y1="5" x2="740" y2="85"/>
+                    <line x1="800" y1="0" x2="790" y2="80"/><line x1="850" y1="0" x2="840" y2="80"/>
+                  </g>
+                </svg>
+                <div class="panel-static"></div>
+                <div class="panel-caption">Above the city. Broadcasting. Always broadcasting. The Choir is everywhere.</div>
+              </div>
+            </div>
+
+          </div>
+          <div class="page-synopsis">
+            <div class="page-synopsis-title">PAGE 04 — The Image</div>
+            <p>Rooftop escape. Helicopters hunt them in the rain. In an abandoned darkroom, Aren develops the photograph from the crime scene. The image reveals the rooftop watcher — his dead partner, eyes stitched open, staring. Written in blood beneath the image: "STOP LOOKING." The final panel: a radio tower above Vael Crest. Broadcasting. Always broadcasting.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================================
+       THEMES SECTION
+  ============================================================ -->
+  <section class="section" id="themes">
+    <div class="section-inner">
+      <div class="section-label">Encoded Motifs</div>
+      <h2 class="section-title reveal">VISUAL THEMES</h2>
+
+      <div class="themes-grid">
+        <div class="theme-tile reveal">
+          <span class="theme-icon">📡</span>
+          <div class="theme-name">Surveillance Paranoia</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">Every corner hides a lens. Every signal is monitored. Privacy is an illusion in Vael Crest — the city watches even when you sleep.</p>
+          <div class="theme-bg-text">WATCH</div>
+        </div>
+        <div class="theme-tile reveal reveal-delay-1">
+          <span class="theme-icon">📼</span>
+          <div class="theme-name">Analog Technology</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">In a city of digital surveillance, Aren's analog camera sees what digital lenses erase. Film doesn't lie. Static doesn't lie. Only the digital network deceives.</p>
+          <div class="theme-bg-text">FILM</div>
+        </div>
+        <div class="theme-tile reveal reveal-delay-2">
+          <span class="theme-icon">🌧️</span>
+          <div class="theme-name">Rain & Neon</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">Rain as confession. Neon as deception. The city's glowing signs promise warmth while its alleys drown in cold. Every reflection hides a truth.</p>
+          <div class="theme-bg-text">RAIN</div>
+        </div>
+        <div class="theme-tile reveal">
+          <span class="theme-icon">🎭</span>
+          <div class="theme-name">Corruption & Conspiracy</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">The Choir doesn't hide in shadows — it wears a badge. Corruption isn't a crack in the system. It IS the system.</p>
+          <div class="theme-bg-text">CHOIR</div>
+        </div>
+        <div class="theme-tile reveal reveal-delay-1">
+          <span class="theme-icon">〰️</span>
+          <div class="theme-name">Static Distortion</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">Truth arrives distorted. Every signal carries noise. Every transmission hides a message beneath the static, waiting to be decoded by those who dare listen.</p>
+          <div class="theme-bg-text">████</div>
+        </div>
+        <div class="theme-tile reveal reveal-delay-2">
+          <span class="theme-icon">🏚️</span>
+          <div class="theme-name">Urban Decay</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">Vael Crest was once prosperous. Now its towers rust and its streets flood. The city's collapse mirrors the moral rot of those who claim to protect it.</p>
+          <div class="theme-bg-text">DECAY</div>
+        </div>
+        <div class="theme-tile reveal">
+          <span class="theme-icon">🔍</span>
+          <div class="theme-name">Hidden Symbols</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">Every crime scene is a message. The Choir leaves markers — for each other and, unknowingly, for Aren. Truth hides in plain sight if you know how to look.</p>
+          <div class="theme-bg-text">SEE</div>
+        </div>
+        <div class="theme-tile reveal reveal-delay-1">
+          <span class="theme-icon">🧠</span>
+          <div class="theme-name">Psychological Isolation</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">Aren trusted no one before the tape. Now he trusts the dead. His greatest weapon — and wound — is the inability to stop looking at what others turn away from.</p>
+          <div class="theme-bg-text">ALONE</div>
+        </div>
+        <div class="theme-tile reveal reveal-delay-2">
+          <span class="theme-icon">👁️</span>
+          <div class="theme-name">Fear of Observation</div>
+          <div class="theme-line"></div>
+          <p class="theme-desc">To be watched is to be exposed. To expose others is to become a target. In Vael Crest, the camera that uncovers truth becomes the instrument of your destruction.</p>
+          <div class="theme-bg-text">SEEN</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================================
+       SIGNAL SECTION
+  ============================================================ -->
+  <section id="signal">
+    <div class="signal-tower">
+      <svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#2a2a2a" fill="none">
+          <line x1="60" y1="160" x2="60" y2="20" stroke-width="4"/>
+          <line x1="20" y1="160" x2="60" y2="20" stroke-width="2"/>
+          <line x1="100" y1="160" x2="60" y2="20" stroke-width="2"/>
+          <line x1="30" y1="145" x2="90" y2="145" stroke-width="2.5"/>
+          <line x1="35" y1="120" x2="85" y2="120" stroke-width="2"/>
+          <line x1="40" y1="95" x2="80" y2="95" stroke-width="2"/>
+          <line x1="45" y1="70" x2="75" y2="70" stroke-width="1.5"/>
+          <line x1="50" y1="48" x2="70" y2="48" stroke-width="1.5"/>
+        </g>
+        <circle cx="60" cy="18" r="4" fill="#cc1111">
+          <animate attributeName="opacity" values="1;0.1;1" dur="1.4s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      <div class="signal-rings" style="position:absolute; top:0; left:50%; transform:translateX(-50%);">
+        <div class="signal-ring"></div>
+        <div class="signal-ring"></div>
+        <div class="signal-ring"></div>
+        <div class="signal-ring"></div>
+      </div>
+    </div>
+
+    <blockquote class="signal-quote">
+      "In a city built on lies, <em>static</em> is the only honest language.<br/>
+      The signal never stops. The Choir never sleeps.<br/>
+      And Aren Veyl<br/>cannot stop looking."
+    </blockquote>
+
+    <div class="signal-freq">· FREQUENCY 87.3 — VAEL CREST TRANSMISSION — SIGNAL ACTIVE ·</div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="footer-logo">BLACK <span>STATIC</span></div>
+    <div class="footer-meta">
+      <p>Chapter 01 — Static Exposure &nbsp;|&nbsp; Aren Veyl Arc</p>
+      <p style="margin-top:6px; color:var(--gray2);">© BLACK STATIC · Neo-Noir Thriller Manga · All rights reserved</p>
+      <p style="margin-top:6px;">
+        <a href="#hero">↑ Back to Cover</a>
+        &nbsp;&nbsp;·&nbsp;&nbsp;
+        <a href="#manga-pages">Read Chapter</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    // ─────────────────────────────────────────────
+    // STATIC NOISE CANVAS
+    // ─────────────────────────────────────────────
+    (function() {
+      const canvas = document.getElementById('static-canvas');
+      const ctx = canvas.getContext('2d');
+      let animId;
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function drawStatic() {
+        const w = canvas.width, h = canvas.height;
+        const imageData = ctx.createImageData(w, h);
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const v = Math.random() > 0.5 ? 255 : 0;
+          data[i]   = v;
+          data[i+1] = v;
+          data[i+2] = v;
+          data[i+3] = Math.floor(Math.random() * 18);
+        }
+        ctx.putImageData(imageData, 0, 0);
+        animId = requestAnimationFrame(drawStatic);
+      }
+      drawStatic();
+    })();
+
+    // ─────────────────────────────────────────────
+    // RAIN CANVAS
+    // ─────────────────────────────────────────────
+    (function() {
+      const canvas = document.getElementById('rain-canvas');
+      const ctx = canvas.getContext('2d');
+      let drops = [];
+      const COUNT = 200;
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initDrops();
+      }
+
+      function initDrops() {
+        drops = [];
+        for (let i = 0; i < COUNT; i++) {
+          drops.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            len: Math.random() * 18 + 8,
+            speed: Math.random() * 6 + 4,
+            opacity: Math.random() * 0.4 + 0.1
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = 'rgba(160,200,240,1)';
+        drops.forEach(d => {
+          ctx.globalAlpha = d.opacity;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.len * 0.15, d.y + d.len);
+          ctx.stroke();
+          d.y += d.speed;
+          d.x -= d.speed * 0.15;
+          if (d.y > canvas.height) {
+            d.y = -20;
+            d.x = Math.random() * canvas.width;
+          }
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      draw();
+    })();
+
+    // ─────────────────────────────────────────────
+    // SCROLL REVEAL
+    // ─────────────────────────────────────────────
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ─────────────────────────────────────────────
+    // MANGA PAGE TABS
+    // ─────────────────────────────────────────────
+    function showPage(index, btn) {
+      document.querySelectorAll('.manga-page').forEach((p, i) => {
+        p.classList.toggle('active', i === index);
+      });
+      document.querySelectorAll('.page-tab').forEach((t, i) => {
+        t.classList.toggle('active', i === index);
+        t.setAttribute('aria-selected', i === index);
+      });
+    }
+
+    // ─────────────────────────────────────────────
+    // CHARACTER MODAL DATA
+    // ─────────────────────────────────────────────
+    const characters = [
+      {
+        role: 'Protagonist',
+        name: 'AREN VEYL',
+        img: 'C:\\Users\\kesha\\.gemini\\antigravity\\brain\\00bbf47f-5690-41fe-80c7-baddead1645f\\char_aren_veyl_1779462100019.png',
+        traits: ['Age 28', 'Former Detective', 'Crime Photographer', 'Antihero', 'Emotionally Detached'],
+        desc: 'Once the sharpest detective in Vael Crest Homicide, Aren Veyl was framed for the murder of his own partner — a setup so clean it ended his career and nearly ended his life. Now he photographs crime scenes for a tabloid, carrying his vintage analog camera like a weapon he's forgotten how to holster. He doesn\'t search for justice anymore. But the dead keep finding him.',
+        quote: '"I stopped looking for the truth. The truth stopped letting me."'
+      },
+      {
+        role: 'Ally / Investigative Journalist',
+        name: 'LENA MORCANT',
+        img: 'C:\\Users\\kesha\\.gemini\\antigravity\\brain\\00bbf47f-5690-41fe-80c7-baddead1645f\\char_lena_morcant_1779462650657.png',
+        traits: ['Investigative Journalist', 'Dangerous', 'Highly Intelligent', 'Independent', 'Urban Survivor'],
+        desc: 'Lena has spent three years building a dossier that connects eleven murders, two missing detectives, and one corrupt police commissioner to a single name: The Choir. She sought Aren not out of trust — she doesn\'t trust anyone — but because he\'s the only person who has held a cassette tape labeled "STATIC DOESN\'T LIE" and lived to talk about it. She is elegantly lethal. Her greatest strength is that everyone underestimates her.',
+        quote: '"The story doesn\'t write itself. Someone always has to bleed for it."'
+      },
+      {
+        role: 'Detective / Morally Ambiguous',
+        name: 'SOL GRIMM',
+        img: 'C:\\Users\\kesha\\.gemini\\antigravity\\brain\\00bbf47f-5690-41fe-80c7-baddead1645f\\char_sol_grimm_1779462682355.png',
+        traits: ['Veteran Detective', 'Scarred', 'Morally Compromised', 'Unpredictable', 'Possibly Complicit'],
+        desc: 'Sol Grimm was Aren\'s superior before the frame-up. He did nothing to stop it. Whether that makes him guilty or merely cowardly is the question that haunts their every encounter. The scar across his cheek is from a case he never solved and never talks about. He smokes too much. He sleeps too little. He knows where too many bodies are buried — and that knowledge makes him either Aren\'s greatest potential ally or his most dangerous enemy.',
+        quote: '"In this city, keeping quiet is the only thing that keeps you alive. Ask your partner."'
+      },
+      {
+        role: 'Antagonist / The Choir Network',
+        name: 'THE CHOIR',
+        img: 'C:\\Users\\kesha\\.gemini\\antigravity\\brain\\00bbf47f-5690-41fe-80c7-baddead1645f\\char_choir_assassin_1779462830146.png',
+        traits: ['White Choir Masks', 'Black Tactical Suits', 'Silent', 'Surgical Precision', 'Part of the System'],
+        desc: 'The Choir are not common assassins. They are ordained — their kills are authorized by the same signatures that sign patrol routes and evidence logs. They move in silence, communicate through frequencies embedded in radio broadcasts, and leave no evidence beyond an erased face. No one who has seen the mask without the mask\'s blessing has survived to describe it. Until Aren.',
+        quote: '"We do not hide. We broadcast."'
+      }
+    ];
+
+    function openModal(index) {
+      const c = characters[index];
+      document.getElementById('modal-role').textContent = c.role;
+      document.getElementById('modal-name').textContent = c.name;
+      document.getElementById('modal-desc').textContent = c.desc;
+      document.getElementById('modal-quote').textContent = c.quote;
+      document.getElementById('modal-img').src = c.img;
+      document.getElementById('modal-img').alt = c.name;
+      const traitsEl = document.getElementById('modal-traits');
+      traitsEl.innerHTML = c.traits.map(t => `<span class="trait-tag">${t}</span>`).join('');
+      document.getElementById('char-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('char-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOnBg(event) {
+      if (event.target === document.getElementById('char-modal')) closeModal();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // ─────────────────────────────────────────────
+    // NAV SCROLL EFFECT
+    // ─────────────────────────────────────────────
+    const nav = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      nav.style.background = window.scrollY > 80
+        ? 'rgba(0,0,0,0.96)'
+        : 'linear-gradient(to bottom, rgba(0,0,0,0.95), transparent)';
+    }, { passive: true });
+
+    // ─────────────────────────────────────────────
+    // TITLE GLITCH TEXT LOOP
+    // ─────────────────────────────────────────────
+    (function() {
+      const chars = '!@#$%^&*░▒▓█▄▀■□▪▫▸▹◂◃◆◇○●';
+      const title = document.querySelector('.main-title');
+      const original = 'BLACK STATIC';
+      let timeout;
+
+      function glitch() {
+        let iterations = 0;
+        clearInterval(timeout);
+        timeout = setInterval(() => {
+          title.textContent = original.split('').map((c, i) => {
+            if (c === ' ') return ' ';
+            if (i < iterations) return original[i];
+            return chars[Math.floor(Math.random() * chars.length)];
+          }).join('');
+          if (iterations >= original.length) {
+            clearInterval(timeout);
+            title.textContent = original;
+          }
+          iterations += 0.5;
+        }, 30);
+      }
+
+      title.addEventListener('mouseenter', glitch);
+      setInterval(glitch, 8000);
+    })();
+  </script>
+</body>
+</html>
